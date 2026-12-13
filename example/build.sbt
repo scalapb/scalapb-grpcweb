@@ -25,7 +25,7 @@ lazy val protos =
       // publish locally and update the version for test
       libraryDependencies += "com.thesamet.scalapb.grpcweb" %%% "scalapb-grpcweb" % scalapb.grpcweb.BuildInfo.version,
       Compile / PB.targets := Seq(
-        scalapb.gen(grpc = false) -> (Compile / sourceManaged).value,
+        scalapb.gen(grpc = true) -> (Compile / sourceManaged).value,
         scalapb.grpcweb.GrpcWebCodeGenerator -> (Compile / sourceManaged).value
       )
     )

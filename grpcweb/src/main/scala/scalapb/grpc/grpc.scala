@@ -78,6 +78,12 @@ object Channels {
 
 object Grpc {
   def completeObserver[T](observer: StreamObserver[T])(t: Try[T]): Unit = ???
+
+  // Shared sources can include ScalaPB's server bindings even in a browser build.
+  def serverResponseObserver[T](
+      observer: StreamObserver[T]
+  ): StreamObserver[T] =
+    observer
 }
 
 trait AbstractService {
