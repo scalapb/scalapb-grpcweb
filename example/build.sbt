@@ -1,20 +1,15 @@
-import sbt.Keys.libraryDependencies
 import sbtcrossproject.CrossPlugin.autoImport.{CrossType, crossProject}
 
 name := "scalapb-grpcweb-example"
 
-ThisBuild / scalaVersion := "2.13.16"
-
-ThisBuild / resolvers ++= Seq(
-  Resolver.sonatypeRepo("snapshots"),
-  Resolver.sonatypeRepo("releases")
-)
+ThisBuild / scalaVersion := "2.13.18"
 
 lazy val protos =
   crossProject(JSPlatform, JVMPlatform)
     .crossType(CrossType.Pure)
     .in(file("protos"))
     .settings(
+      PB.protocVersion := "4.37.0",
       Compile / PB.protoSources := Seq(
         (ThisBuild / baseDirectory).value / "protos" / "src" / "main" / "protobuf"
       ),
@@ -42,10 +37,10 @@ lazy val client =
   project
     .in(file("client"))
     .enablePlugins(ScalaJSPlugin)
-    .enablePlugins(ScalaJSBundlerPlugin)
     .settings(
-      // This is an application with a main method
-      scalaJSUseMainModuleInitializer := true
+      scalaJSUseMainModuleInitializer := true,
+      scalaJSLinkerConfig ~= { _.withModuleKind(ModuleKind.CommonJSModule) },
+      Compile / fastLinkJS / scalaJSLinkerOutputDirectory := baseDirectory.value / "target" / "main"
     )
     .dependsOn(protosJS)
 

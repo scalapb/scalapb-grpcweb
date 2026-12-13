@@ -1,5 +1,3 @@
-[![Snapshot Artifacts][Badge-SonatypeSnapshots]][Link-SonatypeSnapshots]
-
 # scalapb-grpcweb
 
 **Experimental grpc-web support for ScalaPB**
@@ -7,22 +5,25 @@
 This library provides a code generator and runtime that enables calling gRPC services
 from your Scala.js code using [grpc-web](https://github.com/grpc/grpc-web).
 
-## Usage:
+## Usage
 
-1. Add the following to your `project/plugins.sbt`:
-    ```
-    val grpcWebVersion = "0.6.2"
-    
-    resolvers += "Sonatype OSS Snapshots" at "https://oss.sonatype.org/content/repositories/snapshots"
-    
-    addSbtPlugin("com.thesamet" % "sbt-protoc" % "1.0.3")
-    
-    libraryDependencies += "com.thesamet.scalapb" %% "compilerplugin" % "0.11.3"
-    
-    libraryDependencies += "com.thesamet.scalapb.grpcweb" %% "scalapb-grpcweb-code-gen" % grpcWebVersion
-    
-    addSbtPlugin("ch.epfl.scala" % "sbt-scalajs-bundler" % "0.20.0")
-    ```
+This release uses ScalaPB 1.0.0 and supports Protobuf Editions 2023, 2024, and
+2026 with protoc 4.37.0. Use ScalaPB 0.11 with gRPC-Web 0.7.x.
+
+1. Add the generator to your sbt 1 build in `project/plugins.sbt`:
+
+   ```scala
+   addSbtPlugin("com.thesamet" % "sbt-protoc" % "1.1.0")
+   libraryDependencies +=
+     "com.thesamet.scalapb" %% "compilerplugin" % "1.0.0"
+   libraryDependencies +=
+     "com.thesamet.scalapb.grpcweb" %% "scalapb-grpcweb-code-gen" % "0.8.0"
+   ```
+
+   For Editions, set `PB.protocVersion := "4.37.0"`. Add `grpc-web` version
+   `2.1.1` to your application's JavaScript dependencies and bundle it with
+   the Scala.js output. The [example](example/) includes a lockfile and the
+   build commands.
 
 2. Add a cross-project with the protos that will be shared by Scala.js and
    JVM:
@@ -91,6 +92,3 @@ from your Scala.js code using [grpc-web](https://github.com/grpc/grpc-web).
    ```
 
 Check the [full example](https://github.com/scalapb/scalapb-grpcweb/tree/master/example)
-
-[Link-SonatypeSnapshots]: https://oss.sonatype.org/content/repositories/snapshots/com/thesamet/scalapb/grpcweb/scalapb-grpcweb_sjs1_2.13/ "Sonatype Snapshots"
-[Badge-SonatypeSnapshots]: https://img.shields.io/nexus/s/https/oss.sonatype.org/com.thesamet.scalapb.grpcweb/scalapb-grpcweb_sjs1_2.13.svg "Sonatype Snapshots"

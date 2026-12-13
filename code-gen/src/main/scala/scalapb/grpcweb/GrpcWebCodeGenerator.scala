@@ -2,6 +2,9 @@ package scalapb.grpcweb
 
 import com.google.protobuf.Descriptors.FileDescriptor
 import com.google.protobuf.ExtensionRegistry
+import com.google.protobuf.DescriptorProtos.Edition
+import com.google.protobuf.DescriptorProtos.Edition
+import com.google.protobuf.DescriptorProtos.Edition
 import com.google.protobuf.compiler.PluginProtos.CodeGeneratorResponse
 import protocgen.{CodeGenApp, CodeGenRequest, CodeGenResponse}
 import scalapb.compiler._
@@ -22,7 +25,12 @@ object GrpcWebCodeGenerator extends CodeGenApp {
           }
           CodeGenResponse.succeed(
             generatedFiles,
-            Set(CodeGeneratorResponse.Feature.FEATURE_PROTO3_OPTIONAL)
+            Set(
+              CodeGeneratorResponse.Feature.FEATURE_PROTO3_OPTIONAL,
+              CodeGeneratorResponse.Feature.FEATURE_SUPPORTS_EDITIONS
+            ),
+            minimumEdition = Edition.EDITION_2023_VALUE,
+            maximumEdition = Edition.EDITION_2026_VALUE
           )
         } catch {
           case e: GeneratorException =>

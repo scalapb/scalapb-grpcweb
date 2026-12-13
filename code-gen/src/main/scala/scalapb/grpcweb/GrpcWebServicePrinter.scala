@@ -19,7 +19,9 @@ final class GrpcWebServicePrinter(
   private val BaseTrait = OuterObject / service.name
 
   def scalaFileName =
-    OuterObject.fullName.replace('.', '/') + ".scala"
+    Seq(service.getFile.scalaDirectory, OuterObject.name + ".scala")
+      .filter(_.nonEmpty)
+      .mkString("/")
 
   private[this] def streamObserver(typeParam: String): String =
     s"_root_.io.grpc.stub.StreamObserver[$typeParam]"
@@ -154,12 +156,11 @@ final class GrpcWebServicePrinter(
   }
 
   def printService(printer: FunctionalPrinter): FunctionalPrinter = {
+    val packageName =
+      service.getFile.scalaPackage.fullName.stripPrefix("_root_.")
     printer
-      .add(
-        "package " + service.getFile.scalaPackage.fullName,
-        "",
-        s"${service.deprecatedAnnotation}object ${OuterObject.nameSymbol} {"
-      )
+      .when(packageName.nonEmpty)(_.add(s"package $packageName").add())
+      .add(s"${service.deprecatedAnnotation}object ${OuterObject.nameSymbol} {")
       .indent
       .call(service.methods.map(methodDescriptor): _*)
       .call(serviceTrait)

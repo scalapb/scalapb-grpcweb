@@ -1,14 +1,14 @@
-val scalapbVersion = "0.11.18"
+val scalapbVersion = "1.0.0"
 
-val Scala212 = "2.12.20"
-val Scala213 = "2.13.16"
-val Scala3 = "3.7.1"
+val Scala212 = "2.12.21"
+val Scala213 = "2.13.18"
+val Scala3 = "3.3.9"
 
 ThisBuild / crossScalaVersions := Seq(Scala212, Scala213, Scala3)
 
 publish / skip := true
 
-sonatypeProfileName := "com.thesamet"
+ThisBuild / versionScheme := Some("early-semver")
 
 ThisBuild / scalaVersion := Scala212
 
@@ -30,11 +30,12 @@ def projDef(name: String, shebang: Boolean) =
     .enablePlugins(AssemblyPlugin)
     .dependsOn(codeGen)
     .settings(
-      assembly / assemblyOption := (assembly / assemblyOption).value.copy(
-        prependShellScript = Some(
-          sbtassembly.AssemblyPlugin.defaultUniversalScript(shebang = shebang)
-        )
-      ),
+      assembly / assemblyOption := (assembly / assemblyOption).value
+        .withPrependShellScript(
+          Some(
+            sbtassembly.AssemblyPlugin.defaultUniversalScript(shebang = shebang)
+          )
+        ),
       // prevents a conflict with the nowarn shipped by scala-collection-compat
       assembly / assemblyMergeStrategy := {
         case PathList(
@@ -58,7 +59,8 @@ lazy val protocGenScalaGrpcWebWindows =
 
 lazy val protocGenScalaGrpcWeb = project
   .settings(
-    crossScalaVersions := List(Scala213, Scala3),
+    scalaVersion := Scala212,
+    crossScalaVersions := List(Scala212),
     name := "protoc-gen-scalapb-grpcweb",
     Compile / packageDoc / publishArtifact := false,
     Compile / packageSrc / publishArtifact := false,
@@ -76,19 +78,18 @@ lazy val protocGenScalaGrpcWeb = project
 
 lazy val grpcweb = project
   .in(file("grpcweb"))
-  .enablePlugins(ScalaJSPlugin, ScalaJSBundlerPlugin)
+  .enablePlugins(ScalaJSPlugin)
   .settings(
     crossScalaVersions := Seq(Scala212, Scala213, Scala3),
     name := "scalapb-grpcweb",
     libraryDependencies ++= Seq(
       "com.thesamet.scalapb" %%% "scalapb-runtime" % scalapbVersion,
-      "com.thesamet.scalapb" %%% "protobuf-runtime-scala" % "0.8.16"
+      "com.thesamet.scalapb" %%% "protobuf-runtime-scala" % "0.9.1"
     ),
     scalacOptions ++= (CrossVersion.partialVersion(scalaVersion.value) match {
       case Some((3, _)) => List("-source:3.0-migration")
       case _            => Nil
-    }),
-    Compile / npmDependencies += "grpc-web" -> "1.4.2"
+    })
   )
 
 inThisBuild(
